@@ -1,0 +1,685 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Pegora Assets — Visual Asset Library</title>
+  <meta name="description" content="Browse, preview and copy direct URLs for shared Pegora organization assets.">
+  <meta name="author" content="Pegora">
+  <meta name="theme-color" content="#101216">
+  <meta name="robots" content="index, follow">
+
+  <link rel="canonical" href="https://pegoraio.github.io/.github/">
+  <link rel="icon" href="https://raw.githubusercontent.com/pegoraio/.github/main/assets/logo-rounded.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Pegora Assets">
+  <meta property="og:description" content="The visual asset library for Pegora.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/pegoraio/.github/main/assets/preview.png">
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101216;
+      --surface: #171b23;
+      --surface-hover: #202631;
+      --border: #303642;
+      --text: #e8eaf0;
+      --muted: #9299a6;
+      --accent: #5b9df5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .container {
+      width: min(1100px, 92%);
+      margin: auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 19px;
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .github-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .hero {
+      padding: 65px 0 35px;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    h1 {
+      font-size: clamp(36px, 7vw, 58px);
+      line-height: 1.12;
+      letter-spacing: -2px;
+      margin: 14px 0;
+    }
+
+    .description {
+      color: var(--muted);
+      max-width: 560px;
+      font-size: 16px;
+    }
+
+    .stats {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 25px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 30px 0;
+    }
+
+    input, select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 35px 0 18px;
+    }
+
+    h2 {
+      font-size: 21px;
+      margin: 0;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 18px;
+      padding-bottom: 65px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      min-width: 0;
+      transition: border-color .2s, transform .2s;
+    }
+
+    .card:hover {
+      border-color: #53647d;
+      transform: translateY(-2px);
+    }
+
+    .preview {
+      height: 190px;
+      padding: 12px;
+      display: grid;
+      place-items: center;
+      background: #202631;
+      cursor: pointer;
+    }
+
+    .preview img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .details {
+      padding: 15px;
+    }
+
+    .filename {
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+
+    .metadata {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 5px;
+      overflow-wrap: anywhere;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 15px;
+    }
+
+    button {
+      cursor: pointer;
+      background: #242c39;
+      color: var(--text);
+      border: 1px solid #3a4556;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    button:hover {
+      background: #344155;
+    }
+
+    .status {
+      padding: 25px 0;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 25px 0;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    footer a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    dialog {
+      width: min(850px, 94%);
+      max-height: 90vh;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    dialog::backdrop {
+      background: #000b;
+    }
+
+    dialog img {
+      display: block;
+      max-width: 100%;
+      max-height: 65vh;
+      margin: 15px auto;
+      object-fit: contain;
+    }
+
+    .dialog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 500px) {
+      .hero {
+        padding-top: 45px;
+      }
+
+      .gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .preview {
+        height: 140px;
+      }
+
+      .details {
+        padding: 11px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container navbar">
+      <a class="brand" href="#">
+        <img
+          src="https://raw.githubusercontent.com/pegoraio/.github/main/assets/logo-rounded.png"
+          alt="Pegora"
+        >
+        Pegora Assets
+      </a>
+
+      <a
+        class="github-link"
+        href="https://github.com/pegoraio/.github/tree/main/assets"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub ↗
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">PEGORA / ASSETS</div>
+
+      <h1>Visual assets,<br>all in one place.</h1>
+
+      <p class="description">
+        Explore, preview and use shared visual assets
+        from the Pegora organization. Every asset is
+        automatically discovered from GitHub.
+      </p>
+
+      <div class="stats" id="stats">
+        Discovering assets...
+      </div>
+    </section>
+
+    <section>
+      <div class="toolbar">
+        <input
+          id="search"
+          type="search"
+          placeholder="Search assets..."
+          aria-label="Search assets"
+        >
+
+        <select id="filter" aria-label="Filter by format">
+          <option value="all">All formats</option>
+          <option value="png">PNG</option>
+          <option value="jpg">JPG</option>
+          <option value="jpeg">JPEG</option>
+          <option value="svg">SVG</option>
+          <option value="webp">WebP</option>
+          <option value="gif">GIF</option>
+          <option value="avif">AVIF</option>
+        </select>
+      </div>
+
+      <div class="section-heading">
+        <h2>Asset library</h2>
+        <span class="metadata" id="count"></span>
+      </div>
+
+      <div id="status" class="status">
+        Loading repository assets...
+      </div>
+
+      <div id="gallery" class="gallery"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Built for <a href="https://github.com/pegoraio">Pegora</a>.
+      Powered by GitHub.
+    </div>
+  </footer>
+
+  <dialog id="previewDialog">
+    <div class="dialog-header">
+      <strong id="dialogName"></strong>
+      <button id="closeDialog">Close ✕</button>
+    </div>
+    <img id="dialogImage" alt="">
+    <div class="actions">
+      <button id="dialogCopy">Copy URL</button>
+      <button id="dialogOpen">Open original ↗</button>
+    </div>
+  </dialog>
+
+  <script>
+    "use strict";
+
+    const CONFIG = {
+      owner: "pegoraio",
+      repo: ".github",
+      branch: "main",
+      directory: "assets",
+
+      formats: [
+        "png",
+        "jpg",
+        "jpeg",
+        "svg",
+        "webp",
+        "gif",
+        "avif"
+      ]
+    };
+
+    const API =
+      `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/git/trees/${CONFIG.branch}?recursive=1`;
+
+    const RAW =
+      `https://raw.githubusercontent.com/${CONFIG.owner}/${CONFIG.repo}/${CONFIG.branch}/`;
+
+    const gallery = document.querySelector("#gallery");
+    const search = document.querySelector("#search");
+    const filter = document.querySelector("#filter");
+    const status = document.querySelector("#status");
+    const stats = document.querySelector("#stats");
+    const count = document.querySelector("#count");
+
+    const dialog = document.querySelector("#previewDialog");
+    const dialogImage = document.querySelector("#dialogImage");
+    const dialogName = document.querySelector("#dialogName");
+
+    let assets = [];
+    let selectedAsset = null;
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function getName(path) {
+      return path.split("/").pop();
+    }
+
+    function getFormat(path) {
+      return path.split(".").pop().toLowerCase();
+    }
+
+    function getURL(asset) {
+      return RAW + asset.path
+        .split("/")
+        .map(encodeURIComponent)
+        .join("/");
+    }
+
+    function formatBytes(bytes) {
+      if (!Number.isFinite(bytes)) return "Unknown size";
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / 1048576).toFixed(2)} MB`;
+    }
+
+    async function copyText(value, button) {
+      try {
+        await navigator.clipboard.writeText(value);
+
+        const original = button.textContent;
+        button.textContent = "Copied!";
+
+        setTimeout(() => {
+          button.textContent = original;
+        }, 1200);
+      } catch {
+        button.textContent = "Copy failed";
+      }
+    }
+
+    function createCard(asset) {
+      const name = getName(asset.path);
+      const format = getFormat(asset.path);
+      const url = getURL(asset);
+
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const preview = document.createElement("div");
+      preview.className = "preview";
+
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = name;
+      img.loading = "lazy";
+
+      img.onerror = () => {
+        img.alt = "Preview unavailable";
+        img.removeAttribute("src");
+      };
+
+      preview.append(img);
+
+      preview.addEventListener("click", () => {
+        openPreview(asset);
+      });
+
+      const details = document.createElement("div");
+      details.className = "details";
+
+      const filename = document.createElement("div");
+      filename.className = "filename";
+      filename.textContent = name;
+
+      const metadata = document.createElement("div");
+      metadata.className = "metadata";
+      metadata.textContent =
+        `${format.toUpperCase()} · ${formatBytes(asset.size)}`;
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const buttons = [
+        ["Copy URL", url],
+        ["Markdown", `![${name}](${url})`],
+        ["HTML", `<img src="${url}" alt="${name}">`]
+      ];
+
+      for (const [label, value] of buttons) {
+        const button = document.createElement("button");
+        button.textContent = label;
+
+        button.addEventListener("click", () => {
+          copyText(value, button);
+        });
+
+        actions.append(button);
+      }
+
+      const open = document.createElement("button");
+      open.textContent = "Open ↗";
+
+      open.addEventListener("click", () => {
+        window.open(url, "_blank", "noopener,noreferrer");
+      });
+
+      actions.append(open);
+
+      details.append(filename, metadata, actions);
+      card.append(preview, details);
+
+      return card;
+    }
+
+    function render() {
+      const query = search.value.trim().toLowerCase();
+      const selectedFormat = filter.value;
+
+      const results = assets.filter(asset => {
+        const matchesName =
+          asset.path.toLowerCase().includes(query);
+
+        const matchesFormat =
+          selectedFormat === "all" ||
+          getFormat(asset.path) === selectedFormat;
+
+        return matchesName && matchesFormat;
+      });
+
+      gallery.replaceChildren();
+
+      const fragment = document.createDocumentFragment();
+
+      for (const asset of results) {
+        fragment.append(createCard(asset));
+      }
+
+      gallery.append(fragment);
+
+      stats.textContent =
+        `${assets.length} assets discovered`;
+
+      count.textContent =
+        `${results.length} results`;
+
+      status.classList.toggle("hidden", results.length > 0);
+
+      if (!results.length) {
+        status.textContent =
+          assets.length
+            ? "No matching assets found."
+            : "No image assets found in the repository.";
+      }
+    }
+
+    function openPreview(asset) {
+      selectedAsset = asset;
+
+      const url = getURL(asset);
+
+      dialogName.textContent = getName(asset.path);
+      dialogImage.src = url;
+      dialogImage.alt = getName(asset.path);
+
+      dialog.showModal();
+    }
+
+    async function loadAssets() {
+      status.textContent = "Scanning GitHub repository...";
+
+      try {
+        const response = await fetch(API, {
+          headers: {
+            Accept: "application/vnd.github+json"
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(
+            response.status === 403
+              ? "GitHub API rate limit reached. Try again later."
+              : `GitHub API returned ${response.status}.`
+          );
+        }
+
+        const data = await response.json();
+
+        if (data.truncated) {
+          throw new Error(
+            "GitHub returned an incomplete repository tree."
+          );
+        }
+
+        assets = data.tree
+          .filter(item => {
+            if (item.type !== "blob") return false;
+
+            if (!item.path.startsWith(`${CONFIG.directory}/`)) {
+              return false;
+            }
+
+            return CONFIG.formats.includes(getFormat(item.path));
+          })
+          .sort((a, b) => a.path.localeCompare(b.path));
+
+        render();
+
+      } catch (error) {
+        status.textContent = error.message;
+        stats.textContent = "Unable to load assets.";
+      }
+    }
+
+    search.addEventListener("input", render);
+    filter.addEventListener("change", render);
+
+    document.querySelector("#closeDialog")
+      .addEventListener("click", () => dialog.close());
+
+    document.querySelector("#dialogCopy")
+      .addEventListener("click", event => {
+        if (selectedAsset) {
+          copyText(getURL(selectedAsset), event.currentTarget);
+        }
+      });
+
+    document.querySelector("#dialogOpen")
+      .addEventListener("click", () => {
+        if (selectedAsset) {
+          window.open(
+            getURL(selectedAsset),
+            "_blank",
+            "noopener,noreferrer"
+          );
+        }
+      });
+
+    loadAssets();
+  </script>
+</body>
+</html>
