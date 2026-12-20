@@ -1,0 +1,346 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Pegora Assets — Visual Asset Library</title>
+  <meta name="description" content="Browse, preview and use shared visual assets from the Pegora organization.">
+  <meta name="theme-color" content="#101216">
+
+  <meta property="og:title" content="Pegora Assets">
+  <meta property="og:description" content="The visual asset library for Pegora.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://raw.githubusercontent.com/pegoraio/.github/main/assets/preview.png">
+
+  <link rel="icon" href="assets/logo-rounded.png">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #101216;
+      color: #e8eaf0;
+      font-family: system-ui, sans-serif;
+    }
+
+    header, main {
+      width: min(1100px, 92%);
+      margin: auto;
+    }
+
+    header {
+      padding: 32px 0;
+      border-bottom: 1px solid #292e38;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .hero { padding: 55px 0 30px; }
+
+    h1 { font-size: clamp(32px, 6vw, 52px); }
+
+    .muted { color: #9299a6; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 28px 0;
+    }
+
+    input, select {
+      background: #191e27;
+      color: white;
+      border: 1px solid #343b48;
+      border-radius: 8px;
+      padding: 12px;
+      font: inherit;
+    }
+
+    input { flex: 1; min-width: 180px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 18px;
+      padding-bottom: 60px;
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid #303642;
+      border-radius: 12px;
+      background: #171b23;
+    }
+
+    .preview {
+      height: 180px;
+      background: #202631;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+    }
+
+    .preview img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .details { padding: 15px; }
+
+    .filename {
+      overflow-wrap: anywhere;
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 14px;
+    }
+
+    button {
+      cursor: pointer;
+      background: #242c39;
+      color: white;
+      border: 1px solid #3a4556;
+      padding: 8px 10px;
+      border-radius: 7px;
+    }
+
+    button:hover { background: #344155; }
+
+    .status { padding: 30px 0; }
+
+    footer {
+      border-top: 1px solid #292e38;
+      padding: 25px 4%;
+      text-align: center;
+      color: #9299a6;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">◈ Pegora Assets</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="muted">PEGORA / ORGANIZATION</p>
+      <h1>Visual assets,<br>all in one place.</h1>
+      <p class="muted">
+        Browse, preview and use shared assets from the Pegora organization.
+      </p>
+      <p id="stats" class="muted">Discovering assets...</p>
+    </section>
+
+    <section>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search assets...">
+
+        <select id="filter">
+          <option value="all">All formats</option>
+          <option value="png">PNG</option>
+          <option value="jpg">JPG</option>
+          <option value="svg">SVG</option>
+          <option value="webp">WebP</option>
+          <option value="gif">GIF</option>
+          <option value="avif">AVIF</option>
+        </select>
+      </div>
+
+      <p id="status" class="status muted">Loading repository assets...</p>
+      <div id="gallery" class="grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    Pegora Assets · Powered by GitHub
+  </footer>
+
+  <script>
+    const OWNER = "pegoraio";
+    const REPO = ".github";
+    const BRANCH = "main";
+    const DIRECTORY = "assets";
+
+    const API =
+      `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
+
+    const RAW =
+      `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/`;
+
+    const FORMATS = [
+      "png", "jpg", "jpeg", "svg",
+      "webp", "gif", "avif"
+    ];
+
+    let assets = [];
+
+    const gallery = document.querySelector("#gallery");
+    const search = document.querySelector("#search");
+    const filter = document.querySelector("#filter");
+    const status = document.querySelector("#status");
+    const stats = document.querySelector("#stats");
+
+    function escapeHTML(value) {
+      return value.replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function getFormat(path) {
+      return path.split(".").pop().toLowerCase();
+    }
+
+    function getName(path) {
+      return path.split("/").pop();
+    }
+
+    function render() {
+      const query = search.value.toLowerCase();
+      const selected = filter.value;
+
+      const results = assets.filter(asset => {
+        const name = getName(asset.path).toLowerCase();
+        const matchesName = name.includes(query);
+        const matchesFormat =
+          selected === "all" || getFormat(asset.path) === selected;
+
+        return matchesName && matchesFormat;
+      });
+
+      gallery.innerHTML = results.map(asset => {
+        const url = RAW + asset.path;
+        const name = getName(asset.path);
+        const format = getFormat(asset.path);
+
+        return `
+          <article class="card">
+            <div class="preview">
+              <img
+                src="${escapeHTML(url)}"
+                alt="${escapeHTML(name)}"
+                loading="lazy"
+              >
+            </div>
+
+            <div class="details">
+              <div class="filename">${escapeHTML(name)}</div>
+              <p class="muted">${escapeHTML(format.toUpperCase())} · ${escapeHTML(asset.path)}</p>
+
+              <div class="actions">
+                <button data-action="url">Copy URL</button>
+                <button data-action="markdown">Markdown</button>
+                <button data-action="html">HTML</button>
+                <button data-action="open">Open</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      stats.textContent =
+        `${results.length} of ${assets.length} assets`;
+
+      status.textContent = results.length
+        ? ""
+        : "No matching assets found.";
+    }
+
+    gallery.addEventListener("click", async event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+
+      const card = button.closest(".card");
+      const image = card.querySelector("img");
+      const name = card.querySelector(".filename").textContent;
+      const url = image.src;
+
+      const action = button.dataset.action;
+
+      if (action === "open") {
+        window.open(url, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      let value = url;
+
+      if (action === "markdown") {
+        value = `![${name}](${url})`;
+      }
+
+      if (action === "html") {
+        value = `<img src="${url}" alt="${name}">`;
+      }
+
+      try {
+        await navigator.clipboard.writeText(value);
+        button.textContent = "Copied!";
+        setTimeout(() => button.textContent = ({
+          url: "Copy URL",
+          markdown: "Markdown",
+          html: "HTML"
+        })[action], 1200);
+      } catch {
+        button.textContent = "Copy failed";
+      }
+    });
+
+    async function loadAssets() {
+      try {
+        const response = await fetch(API);
+
+        if (!response.ok) {
+          throw new Error(`GitHub API error: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (data.truncated) {
+          throw new Error("Repository tree was truncated.");
+        }
+
+        assets = data.tree.filter(item => {
+          if (item.type !== "blob") return false;
+          if (!item.path.startsWith(`${DIRECTORY}/`)) return false;
+
+          return FORMATS.includes(getFormat(item.path));
+        });
+
+        assets.sort((a, b) =>
+          a.path.localeCompare(b.path)
+        );
+
+        render();
+
+        status.textContent = assets.length
+          ? ""
+          : "No image assets found.";
+
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    }
+
+    search.addEventListener("input", render);
+    filter.addEventListener("change", render);
+
+    loadAssets();
+  </script>
+</body>
+</html>
